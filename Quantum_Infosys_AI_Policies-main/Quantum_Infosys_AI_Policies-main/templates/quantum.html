@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum Policies | PolicyNav</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* ===== BODY ===== */
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(120deg, #e0f7fa, #f1f8e9, #fffde7);
+  background-size: 300% 300%;
+  animation: gradientShift 10s ease infinite;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #222;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===== NAVBAR ===== */
+nav {
+  width: 100%;
+  background: rgba(0, 121, 107, 0.9);
+  backdrop-filter: blur(10px);
+  padding: 15px 30px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+nav .logo {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: white;
+  text-decoration: none;
+}
+
+/* ===== PAGE TITLE ===== */
+h1 {
+  margin-top: 90px;
+  font-size: 2.2rem;
+  color: #004D40;
+  text-align: center;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* ===== SEARCH BAR ===== */
+form {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+input[type="text"] {
+  padding: 14px 18px;
+  border-radius: 25px;
+  border: 1px solid #b2dfdb;
+  width: 300px;
+  outline: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 5px rgba(0,121,107,0.3);
+}
+input[type="text"]:focus {
+  border-color: #00796B;
+  box-shadow: 0 0 10px rgba(0,121,107,0.6);
+}
+button {
+  background: linear-gradient(90deg, #00796B, #26A69A);
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+button:hover {
+  background: linear-gradient(90deg, #004D40, #00796B);
+  transform: scale(1.05);
+}
+
+/* ===== RESULT CARDS (3 in a row) ===== */
+.results-container {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 25px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 40px auto;
+  width: 95%;
+  padding-bottom: 10px;
+}
+.result-card {
+  flex: 1 1 30%;
+  background: rgba(255,255,255,0.8);
+  border-left: 5px solid #00796B;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  backdrop-filter: blur(10px);
+  padding: 20px;
+  min-width: 320px;
+  max-width: 380px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.result-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 6px 15px rgba(0,121,107,0.3);
+}
+h3 {
+  color: #00796B;
+  margin-bottom: 8px;
+}
+.result-card p {
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+.similarity {
+  color: #004D40;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+/* ===== CHART SECTION (each chart on separate line) ===== */
+.chart-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 35px;
+  margin-bottom: 60px;
+  width: 100%;
+}
+.chart-container {
+  width: 80%;
+  max-width: 600px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  padding: 20px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+.chart-container canvas {
+  width: 100%;
+  height: 300px;
+}
+.chart-info {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+/* ===== BACK BUTTON ===== */
+.back-btn {
+  margin-top: 25px;
+  background: #004D40;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+.back-btn:hover {
+  background: #00796B;
+  transform: scale(1.05);
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 1000px) {
+  .results-container {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .result-card {
+    flex: 1 1 45%;
+  }
+}
+@media (max-width: 700px) {
+  .result-card {
+    flex: 1 1 90%;
+  }
+}
+</style>
+</head>
+
+<body>
+<nav>
+  <a href="/" class="logo">PolicyNav</a>
+</nav>
+
+<h1>⚛️ Quantum-Related Policies</h1>
+
+<form method="get" action="/quantum">
+  <input type="text" name="query" value="{{ query or '' }}" placeholder="🔍 Search for quantum schemes..." required>
+  <button type="submit">Search</button>
+</form>
+
+{% if results %}
+<h2 style="text-align:center; color:#004D40;">📘 Quantum Schemes & Initiatives</h2>
+<div class="results-container">
+  {% for r in results[:3] %}
+  <div class="result-card">
+    <h3>⚛️ {{ r.scheme_name }}</h3>
+    <p><b>🏢 Implementing Agency:</b> {{ r.agency }}</p>
+    <p><b>📅 Year:</b> {{ r.year }}</p>
+    <p><b>🧭 Category:</b> {{ r.category }}</p>
+    <p><b>💰 Funding:</b> {{ r.funding }}</p>
+    <p><b>🎯 Objectives:</b> {{ r.objectives }}</p>
+    <p><b>🎓 Eligibility:</b> {{ r.eligibility }}</p>
+    <p><b>🏆 Benefits:</b> {{ r.benefits }}</p>
+    <p><b>🌍 Impact:</b> {{ r.impact }}</p>
+    <p><b>📜 Summary:</b> {{ r.summary }}</p>
+    <p class="similarity">🔹 <b>Similarity Score:</b> {{ r.similarity }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="chart-section">
+  <div class="chart-container">
+    <canvas id="barChart"></canvas>
+    <div class="chart-info">Research funding allocation across major quantum policies.</div>
+  </div>
+
+  <div class="chart-container">
+    <canvas id="pieChart"></canvas>
+    <div class="chart-info">Focus area distribution: Computing, Sensing, Communication, Materials.</div>
+  </div>
+
+  <div class="chart-container">
+    <canvas id="lineChart"></canvas>
+    <div class="chart-info">Growth trend of quantum initiatives (2019–2023).</div>
+  </div>
+</div>
+
+<a href="/" class="back-btn">⬅️ Back to Main Page</a>
+
+<script>
+// ======== Charts ========
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: ['NQTP', 'Quantum Mission', 'Quantum Communication'],
+    datasets: [{
+      label: 'Funding (₹ Crores)',
+      data: [800, 600, 400],
+      backgroundColor: ['#00796B', '#26A69A', '#004D40']
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('pieChart'), {
+  type: 'pie',
+  data: {
+    labels: ['Quantum Computing', 'Quantum Sensing', 'Quantum Communication', 'Quantum Materials'],
+    datasets: [{
+      data: [40, 25, 20, 15],
+      backgroundColor: ['#4DB6AC', '#80CBC4', '#26A69A', '#00796B']
+    }]
+  },
+  options: { responsive: true }
+});
+
+new Chart(document.getElementById('lineChart'), {
+  type: 'line',
+  data: {
+    labels: ['2019', '2020', '2021', '2022', '2023'],
+    datasets: [{
+      label: 'Policy Growth (%)',
+      data: [10, 25, 45, 65, 85],
+      borderColor: '#00796B',
+      borderWidth: 2,
+      pointBackgroundColor: '#004D40',
+      fill: false,
+      tension: 0.3
+    }]
+  },
+  options: { responsive: true }
+});
+</script>
+
+{% elif error %}
+<p style="color:red; text-align:center;">{{ error }}</p>
+{% else %}
+<p style="text-align:center; margin-top:20px;">Enter a query to explore quantum-related policies.</p>
+{% endif %}
+
+</body>
+</html>
